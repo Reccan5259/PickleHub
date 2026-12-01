@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PickleHub | Administrator Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="admin-dashboard.html" class="brand" aria-label="PickleHub administrator dashboard">
+        <svg class="logo" viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#2e7d4f" stroke="#ffffff" stroke-width="2"/>
+          <g transform="rotate(-30 22 22)">
+            <rect x="13" y="7" width="17" height="20" rx="8" fill="#ffffff"/>
+            <rect x="16.5" y="10.5" width="10" height="13" rx="5" fill="none" stroke="#d9e3dc" stroke-width="1.5"/>
+            <rect x="19" y="26" width="5" height="11" rx="2" fill="#e5e7eb"/>
+          </g>
+          <circle cx="33" cy="33" r="6.5" fill="#f2c230" stroke="#1f5130" stroke-width="1.5"/>
+          <circle cx="31" cy="31.5" r="1.1" fill="#1f5130"/>
+          <circle cx="35" cy="32" r="1.1" fill="#1f5130"/>
+          <circle cx="33" cy="35.5" r="1.1" fill="#1f5130"/>
+        </svg>
+        <span class="brand-name">PickleHub <span class="brand-tag">Admin</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Administrator navigation">
+        <a href="#reservations" class="active">Reservations</a>
+        <a href="#manage-slots">Manage Slots</a>
+        <a href="#courts">Courts &amp; Rates</a>
+        <a href="#reports">Reports</a>
+        <button type="button" class="nav-button logout-button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <div class="container">
+      <div class="user-bar">
+        Welcome, <strong id="signed-in-name">Administrator</strong>
+        (<span id="signed-in-email"></span>)
+      </div>
+
+      <!-- ===== Reservations ===== -->
+      <section id="reservations" class="panel">
+        <div class="panel-header">
+          <h1>Reservations</h1>
+          <p class="muted">All times are shown in Philippine Time (PHT, UTC+8). Check GCash/Maya reference numbers before marking a booking as Paid.</p>
+        </div>
+
+        <form id="reservation-filter" class="filter-bar">
+          <div class="form-group">
+            <label for="filter-court">Court</label>
+            <select id="filter-court">
+              <option value="">All Courts</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-date">Date</label>
+            <input type="date" id="filter-date">
+          </div>
+          <div class="form-group">
+            <label for="filter-payment">Payment</label>
+            <select id="filter-payment">
+              <option value="">All</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+          <div class="form-group form-group-button">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+          </div>
+          <div class="form-group form-group-button">
+            <button type="button" id="filter-reset" class="btn btn-secondary">Show All</button>
+          </div>
+        </form>
+
+        <div id="admin-message" class="alert" role="status" hidden></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Booking ID</th>
+                <th scope="col">Player</th>
+                <th scope="col">Court</th>
+                <th scope="col">Date &amp; Time (PHT)</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Payment</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reservation-body"></tbody>
+          </table>
+        </div>
+        <p id="reservation-count" class="muted table-note"></p>
+      </section>
+
+      <!-- ===== Manage slots ===== -->
+      <section id="manage-slots" class="panel">
+        <div class="panel-header">
+          <h2>Manage Slots</h2>
+          <p class="muted">Block a slot to stop players from booking it (for example, during maintenance). Unblock it to make it available again.</p>
+        </div>
+
+        <form id="manage-form" class="filter-bar">
+          <div class="form-group">
+            <label for="manage-court">Court</label>
+            <select id="manage-court"></select>
+          </div>
+          <div class="form-group">
+            <label for="manage-date">Date</label>
+            <input type="date" id="manage-date">
+          </div>
+          <div class="form-group form-group-button">
+            <button type="submit" class="btn btn-primary">View Slots</button>
+          </div>
+        </form>
+
+        <div id="manage-message" class="alert" role="status" hidden></div>
+
+        <div class="legend" aria-label="Slot status legend">
+          <span class="badge badge-available">Available</span>
+          <span class="badge badge-reserved">Reserved</span>
+          <span class="badge badge-blocked">Blocked</span>
+          <span class="badge badge-past">Past</span>
+        </div>
+
+        <div id="manage-grid" class="slot-grid"></div>
+      </section>
+
+      <!-- ===== Courts and rates ===== -->
+      <section id="courts" class="panel">
+        <div class="panel-header">
+          <h2>Courts &amp; Rates</h2>
+          <p class="muted">Set the price per one-hour slot. New bookings use the new rate; existing bookings keep their original price.</p>
+        </div>
+
+        <div id="courts-message" class="alert" role="status" hidden></div>
+
+        <div class="table-wrap table-narrow">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Court</th>
+                <th scope="col">Rate per Hour (₱)</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="courts-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Reports ===== -->
+      <section id="reports" class="panel">
+        <div class="panel-header">
+          <h2>Reports</h2>
+          <p class="muted">Bookings and payments for the selected dates.</p>
+        </div>
+
+        <form id="report-form" class="filter-bar">
+          <div class="form-group">
+            <label for="report-from">From</label>
+            <input type="date" id="report-from">
+          </div>
+          <div class="form-group">
+            <label for="report-to">To</label>
+            <input type="date" id="report-to">
+          </div>
+          <div class="form-group form-group-button">
+            <button type="submit" class="btn btn-primary">View Report</button>
+          </div>
+        </form>
+
+        <div id="report-message" class="alert" role="status" hidden></div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Confirmed Bookings</span>
+            <span class="stat-value" id="stat-confirmed">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Cancelled Bookings</span>
+            <span class="stat-value" id="stat-cancelled">0</span>
+          </div>
+          <div class="stat-card stat-good">
+            <span class="stat-label">Amount Collected (Paid)</span>
+            <span class="stat-value" id="stat-collected">₱0</span>
+          </div>
+          <div class="stat-card stat-warn">
+            <span class="stat-label">Amount to Collect (Unpaid)</span>
+            <span class="stat-value" id="stat-unpaid">₱0</span>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Court</th>
+                  <th scope="col">Confirmed</th>
+                  <th scope="col">Cancelled</th>
+                  <th scope="col">Collected</th>
+                  <th scope="col">Unpaid</th>
+                </tr>
+              </thead>
+              <tbody id="report-court-body"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Payment Method</th>
+                    <th scope="col">Bookings</th>
+                    <th scope="col">Collected</th>
+                  </tr>
+                </thead>
+                <tbody id="report-method-body"></tbody>
+              </table>
+            </div>
+            <p class="table-note"><strong>Busiest hours:</strong> <span id="report-busiest">—</span></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== Cancellation confirmation dialog (with reason) ===== -->
+  <dialog id="cancel-dialog" class="dialog" aria-labelledby="cancel-dialog-title">
+    <h2 id="cancel-dialog-title">Cancel Reservation?</h2>
+    <p id="cancel-dialog-text"></p>
+    <div class="form-group">
+      <label for="cancelReason">Reason for cancelling (the player will see this)</label>
+      <textarea id="cancelReason" rows="3" maxlength="200" placeholder="e.g. Court maintenance"></textarea>
+      <p class="field-error" id="cancelReason-error"></p>
+    </div>
+    <p class="muted">The slot will become available for other players to book.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="cancel-keep">Keep Reservation</button>
+      <button type="button" class="btn btn-danger" id="cancel-confirm">Yes, Cancel Reservation</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 PickleHub. Web-Based Pickleball Court Reservation System.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

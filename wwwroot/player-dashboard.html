@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PickleHub | Court Schedule</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="player">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="player-dashboard.html" class="brand" aria-label="PickleHub player dashboard">
+        <svg class="logo" viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#2e7d4f" stroke="#ffffff" stroke-width="2"/>
+          <g transform="rotate(-30 22 22)">
+            <rect x="13" y="7" width="17" height="20" rx="8" fill="#ffffff"/>
+            <rect x="16.5" y="10.5" width="10" height="13" rx="5" fill="none" stroke="#d9e3dc" stroke-width="1.5"/>
+            <rect x="19" y="26" width="5" height="11" rx="2" fill="#e5e7eb"/>
+          </g>
+          <circle cx="33" cy="33" r="6.5" fill="#f2c230" stroke="#1f5130" stroke-width="1.5"/>
+          <circle cx="31" cy="31.5" r="1.1" fill="#1f5130"/>
+          <circle cx="35" cy="32" r="1.1" fill="#1f5130"/>
+          <circle cx="33" cy="35.5" r="1.1" fill="#1f5130"/>
+        </svg>
+        <span class="brand-name">PickleHub</span>
+      </a>
+      <nav class="main-nav" aria-label="Player navigation">
+        <a href="#schedule" class="active">Court Schedule</a>
+        <a href="#bookings">My Bookings</a>
+        <a href="#profile">My Profile</a>
+        <button type="button" class="nav-button logout-button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <div class="container">
+      <div class="user-bar">
+        Welcome, <strong id="signed-in-name">Player</strong>
+        (<span id="signed-in-email"></span>)
+      </div>
+
+      <!-- ===== Court schedule ===== -->
+      <section id="schedule" class="panel">
+        <div class="panel-header">
+          <h1>Court Schedule</h1>
+          <p class="muted">All times are shown in Philippine Time (PHT, UTC+8). <span id="court-rate"></span></p>
+        </div>
+
+        <form id="schedule-form" class="filter-bar">
+          <div class="form-group">
+            <label for="court-select">Court</label>
+            <select id="court-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="date-select">Date</label>
+            <input type="date" id="date-select">
+          </div>
+          <div class="form-group form-group-button">
+            <button type="submit" class="btn btn-primary">View Slots</button>
+          </div>
+        </form>
+
+        <div class="legend" aria-label="Slot status legend">
+          <span class="badge badge-available">Available</span>
+          <span class="badge badge-reserved">Reserved</span>
+          <span class="badge badge-blocked">Blocked</span>
+          <span class="badge badge-past">Past</span>
+        </div>
+
+        <h2 id="slots-heading" class="slots-heading"></h2>
+        <div id="player-message" class="alert" role="status" hidden></div>
+        <div id="slot-grid" class="slot-grid"></div>
+      </section>
+
+      <!-- ===== My bookings ===== -->
+      <section id="bookings" class="panel">
+        <div class="panel-header">
+          <h2>My Bookings</h2>
+          <p class="muted">Your reservations, newest first. You can cancel a confirmed booking before it starts.</p>
+        </div>
+
+        <div id="bookings-message" class="alert" role="status" hidden></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Booking ID</th>
+                <th scope="col">Court</th>
+                <th scope="col">Date &amp; Time (PHT)</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Payment</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== My profile ===== -->
+      <section id="profile" class="panel">
+        <div class="panel-header">
+          <h2>My Profile</h2>
+          <p class="muted">Keep your details up to date so the front desk can contact you about your bookings.</p>
+        </div>
+
+        <div class="two-col">
+          <!-- Profile details -->
+          <form id="profile-form" class="sub-card" novalidate>
+            <h3>Profile Details</h3>
+            <div id="profile-message" class="alert" role="status" hidden></div>
+
+            <div class="form-group">
+              <label for="profileName">Full Name</label>
+              <input type="text" id="profileName" autocomplete="name" maxlength="100">
+              <p class="field-error" id="profileName-error"></p>
+            </div>
+            <div class="form-group">
+              <label for="profileEmail">Email Address</label>
+              <input type="email" id="profileEmail" readonly>
+              <p class="field-hint">Your email is used to log in and cannot be changed.</p>
+            </div>
+            <div class="form-group">
+              <label for="profileContact">Mobile Number</label>
+              <input type="tel" id="profileContact" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="e.g. 09171234567">
+              <p class="field-error" id="profileContact-error"></p>
+            </div>
+            <p class="field-hint" id="profile-since"></p>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+
+          <!-- Change password -->
+          <form id="password-form" class="sub-card" novalidate>
+            <h3>Change Password</h3>
+            <div id="password-message" class="alert" role="status" hidden></div>
+
+            <div class="form-group">
+              <label for="currentPassword">Current Password</label>
+              <input type="password" id="currentPassword" autocomplete="current-password" maxlength="128">
+              <p class="field-error" id="currentPassword-error"></p>
+            </div>
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" autocomplete="new-password" maxlength="128">
+              <p class="field-hint">8–128 characters, with at least one letter and one number.</p>
+              <p class="field-error" id="newPassword-error"></p>
+            </div>
+            <div class="form-group">
+              <label for="confirmNewPassword">Confirm New Password</label>
+              <input type="password" id="confirmNewPassword" autocomplete="new-password" maxlength="128">
+              <p class="field-error" id="confirmNewPassword-error"></p>
+            </div>
+            <button type="submit" class="btn btn-primary">Change Password</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== Reservation review dialog (with payment) ===== -->
+  <dialog id="booking-dialog" class="dialog" aria-labelledby="booking-dialog-title">
+    <h2 id="booking-dialog-title">Review Reservation</h2>
+    <dl class="review-list">
+      <dt>Court</dt><dd id="review-court"></dd>
+      <dt>Date</dt><dd id="review-date"></dd>
+      <dt>Time (PHT)</dt><dd id="review-time"></dd>
+      <dt>Amount</dt><dd id="review-amount"></dd>
+    </dl>
+
+    <fieldset class="payment-choice">
+      <legend>Payment Method</legend>
+      <label class="radio-option">
+        <input type="radio" name="paymentMethod" value="Cash" checked>
+        <span><strong>Cash</strong> — pay at the front desk before playing</span>
+      </label>
+      <label class="radio-option">
+        <input type="radio" name="paymentMethod" value="GCash">
+        <span><strong>GCash</strong> — send the amount, then enter the reference number</span>
+      </label>
+      <label class="radio-option">
+        <input type="radio" name="paymentMethod" value="Maya">
+        <span><strong>Maya</strong> — send the amount, then enter the reference number</span>
+      </label>
+    </fieldset>
+
+    <div class="form-group" id="reference-group" hidden>
+      <label for="paymentReference">Reference Number</label>
+      <input type="text" id="paymentReference" maxlength="20" autocomplete="off" placeholder="e.g. 1012345678901">
+      <p class="field-hint">Found in your GCash or Maya receipt. The front desk will check it and mark your booking as Paid.</p>
+      <p class="field-error" id="paymentReference-error"></p>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="booking-cancel">Go Back</button>
+      <button type="button" class="btn btn-primary" id="booking-confirm">Confirm Reservation</button>
+    </div>
+  </dialog>
+
+  <!-- ===== Cancel my booking dialog (with reason) ===== -->
+  <dialog id="cancel-dialog" class="dialog" aria-labelledby="cancel-dialog-title">
+    <h2 id="cancel-dialog-title">Cancel Booking?</h2>
+    <p id="cancel-dialog-text"></p>
+    <div class="form-group">
+      <label for="cancelReason">Reason for cancelling</label>
+      <textarea id="cancelReason" rows="3" maxlength="200" placeholder="e.g. Schedule conflict"></textarea>
+      <p class="field-error" id="cancelReason-error"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="cancel-keep">Keep Booking</button>
+      <button type="button" class="btn btn-danger" id="cancel-confirm">Yes, Cancel Booking</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 PickleHub. Web-Based Pickleball Court Reservation System.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
